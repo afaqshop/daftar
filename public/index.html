@@ -336,7 +336,7 @@ html{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
 </style>
 <style>html.need-login,html.need-login body{overflow:hidden}html.need-login body>:not(#cloudBox):not(#cloudCard){visibility:hidden!important}</style>
 <script>try{if(!JSON.parse(localStorage.getItem('daftar_cloud')||'null'))document.documentElement.classList.add('need-login')}catch(e){document.documentElement.classList.add('need-login')}</script>
-<style id="no-zoom">html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}body{touch-action:pan-x pan-y}input,select,textarea{font-size:calc(16px*var(--tf,1))!important}</style></head>
+<style id="no-zoom">html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}body{touch-action:pan-x pan-y}input,select,textarea{font-size:calc(16px*var(--tf,1))!important}</style><style id="tf-body">body{font-size:calc(16px*var(--tf,1))}button,input,select,textarea{font-family:inherit}</style></head>
 <body>
 <header><div class="brand"><div class="logo">📒</div><div><h1 id="title"></h1><div class="sub" id="sub">إدارة الديون والدفعات</div></div></div><button class="iconbtn" data-a="menu" aria-label="القائمة" aria-expanded="false">☰</button></header>
 <main id="view"></main>
@@ -578,7 +578,7 @@ function settings(){const s=db.set;return `${licCard()}<h2>☁️ حفظ الب�
  <div class="srow"><span class="ic">📐</span><div class="grow"><b>حجم الصفحة</b></div><button class="chip" data-a="fontdef">الافتراضي</button>
  <div class="fontline"><span class="mu" style="font-size:calc(12px*var(--tf,1))">A</span><input type="range" id="fontsz" min="85" max="125" step="5" value="${s.font||100}"><span style="font-size:calc(19px*var(--tf,1));font-weight:700">A</span><span class="pct" id="fontpct">${s.font||100}%</span></div></div>
  <div class="srow"><span class="ic">🔤</span><div class="grow"><b>حجم الخط</b></div><button class="chip" data-a="textdef">الافتراضي</button>
- <div class="fontline"><span class="mu" style="font-size:calc(12px*var(--tf,1))">A</span><input type="range" id="textsz" min="85" max="130" step="5" value="${s.textFont||100}"><span style="font-size:calc(19px*var(--tf,1));font-weight:700">A</span><span class="pct" id="textpct">${s.textFont||100}%</span></div></div>
+ <div class="fontline"><span class="mu" style="font-size:calc(12px*var(--tf,1))">A</span><input type="range" id="textsz" min="85" max="170" step="5" value="${s.textFont||100}"><span style="font-size:calc(19px*var(--tf,1));font-weight:700">A</span><span class="pct" id="textpct">${s.textFont||100}%</span></div></div>
  <div class="srow"><span class="ic">🔔</span><div class="grow"><b>وقت الإشعارات</b></div></div>
  <div class="row">${[['nfrom','من الساعة',s.nf??10,0,23],['nto','إلى الساعة',s.nt??19,1,24]].map(([id,t,v,a,b])=>`<label style="flex:1">${t}<select id="${id}">${Array.from({length:b-a+1},(_,i)=>a+i).map(h=>`<option value="${h}" ${h==v?'selected':''}>${h%12||12} ${h<12||h===24?'ص':'م'}${h===12?' (ظهراً)':h===24?' (منتصف الليل)':''}</option>`).join('')}</select></label>`).join('')}</div>
  </div>
