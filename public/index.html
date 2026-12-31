@@ -1496,7 +1496,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.a==='drivebk'){const x=JSON.parse(JSON.stringify(db));if(x.set){delete x.set.pinHash;delete x.set.cred}(x.users||[]).forEach(u=>delete u.pinHash);db.set.lastBackup=Date.now();save();
   const f=new File([JSON.stringify(x)],'daftar-backup-'+today()+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'نسخة دفتر الديون الاحتياطية'});return}catch(err){if(err&&err.name==='AbortError')return}}
-  download(f.name,JSON.stringify(x),'application/json');smartAlert('نزلت النسخة على جهازك. ارفعها من تطبيق Google Drive أو من المتصفح.');return}
+  download(f.name,JSON.stringify(x),'application/json');smartAlert('المشاركة ما اشتغلت: '+(window._shareErr||'غير مدعومة')+' | share='+typeof navigator.share+' | canShare='+(navigator.canShare?navigator.canShare({files:[f]}):'لا يوجد'));return}
  const a=getA(),x=a[+b.dataset.abk];if(!x)return;
  if(!(await smartConfirm('ستُستبدل البيانات الحالية بهذه النسخة. متابعة؟')))return;
  snap('قبل الاسترجاع',true);let d;try{d=JSON.parse(x.data)}catch(err){}
