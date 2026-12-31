@@ -1,26 +1,8 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
+</style><style>
+</style><style>
 </style>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0b7a6e">
@@ -352,7 +334,9 @@ html{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
 @media(prefers-reduced-motion:reduce){#lock .box{animation:none}}
 </style>
-</head>
+<style>html.need-login,html.need-login body{overflow:hidden}html.need-login body>:not(#cloudBox):not(#cloudCard):not(#licLock){visibility:hidden!important}</style>
+<script>try{if(!JSON.parse(localStorage.getItem('daftar_cloud')||'null'))document.documentElement.classList.add('need-login')}catch(e){document.documentElement.classList.add('need-login')}</script>
+<style>.licTitle{font-size:28px;font-weight:800;color:#0b7a6e;animation:licPulse 1.6s ease-in-out infinite}@keyframes licPulse{0%,100%{opacity:1}50%{opacity:.45}}</style><script>addEventListener('error',e=>{let d=document.getElementById('errBox');if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;inset:auto 10px 10px 10px;z-index:999999;background:#fee;color:#900;padding:14px;border-radius:12px;font-size:14px;direction:ltr;text-align:left';document.body.appendChild(d)}d.textContent=(e.message||'')+' @'+(e.lineno||'')})</script></head>
 <body>
 <header><div class="brand"><div class="logo">📒</div><div><h1 id="title"></h1><div class="sub" id="sub">إدارة الديون والدفعات</div></div></div><button class="iconbtn" data-a="menu" aria-label="القائمة" aria-expanded="false">☰</button></header>
 <main id="view"></main>
@@ -558,27 +542,25 @@ const LIC_MIN=new Date('2026-11-15T00:00:00').getTime(),LIC_TRIAL=15*864e5;
 const licGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},licSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const LIC_URL='https://script.google.com/macros/s/AKfycbyOCtAU420gEzT2PbJ1jwxhLNBJGHgfYVwP-rBAunV1fc66pmB5GVLHxc7psuq9cbBr3w/exec';
 function licDev(){try{if(window.AndroidBio&&AndroidBio.getDeviceId){const n=AndroidBio.getDeviceId();if(/^DEV-[0-9A-F]{6,32}$/.test(n||''))return n}}catch(e){}try{const n=window.AndroidBio&&AndroidBio.androidId&&AndroidBio.androidId();if(n)return'DEV-'+String(n).toUpperCase()}catch(e){}return''}
-function licKey(d){let t=0;for(let i=0;i<d.length;i++)t=(t<<5)-t+d.charCodeAt(i),t|=0;return'LIC-'+Math.abs(t*738)}
 function licInfo(){try{return JSON.parse(licGet('daftar_cloud_lic')||'null')}catch(e){return null}}
 function licPhone(){try{return (JSON.parse(licGet('daftar_cloud')||'null')||{}).phone||''}catch(e){return ''}}
 function licState(){const lic=licInfo(),now=Date.now();if(lic&&lic.activated)return{on:true};if(!licPhone()||!lic||!lic.created)return{on:false,account:true,end:now,left:0};
  const seen=+licGet('daftar_last_seen'),back=(seen>0&&now<seen-6e4)||now<LIC_MIN;if(!back)licSet('daftar_last_seen',now);
  const end=lic.created+LIC_TRIAL;return{on:false,end,back,left:back?0:Math.max(0,end-now)}}
 const licLeft=ms=>{const m=ms/6e4;return m>=1440?Math.ceil(m/1440)+' يوم':m>=60?Math.ceil(m/60)+' ساعة':Math.max(1,Math.ceil(m))+' دقيقة'};
-const licForm=()=>`<button type="button" class="btn" style="width:100%;margin-top:10px" onclick="window.daftarCloudLogin&&daftarCloudLogin()">☁️ الدخول برقم الجوال</button>`;
+const licForm=()=>`<button type="button" class="btn" style="width:100%;margin-top:10px" onclick="window.daftarCloudLogin&&daftarCloudLogin()">ابدأ تجربتك الآن</button>`;
 function licCard(){const l=licState();return`<h2>🛡️ حالة الترخيص</h2><div class="card" style="border-top:4px solid #14b8a6">${l.on?'البرنامج <b class="green">مفعّل</b> على حسابك ✅':`نسخة تجريبية — المتبقي <b>${licLeft(l.left)}</b><br>تنتهي التجربة في: <b dir="ltr">${new Date(l.end).toLocaleDateString('en-GB')}</b>`}<br>رقم الجوال: <b dir="ltr">${licPhone()||'غير مسجل'}</b>${l.on?'':licForm()}</div>`}
 let licBusy=false,licSynced=false;
-async function licSync(){if(licBusy)return;let c=null;try{c=JSON.parse(licGet('daftar_cloud')||'null')}catch(e){}if(!c)return;licBusy=true;
- try{const r=await(await fetch(LIC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'lic',phone:c.phone,pin:c.pin})})).json();if(r.ok&&r.lic){licSet('daftar_cloud_lic',JSON.stringify(r.lic));document.getElementById('licLock')?.remove();licCheck();render()}}catch(e){}
+async function licSync(){if(licBusy)return;let c=null;try{c=JSON.parse(licGet('daftar_cloud')||'null')}catch(e){}if(!c)return;const lic=licInfo(),last=+licGet('daftar_lic_at')||0;if(lic&&lic.activated&&Date.now()-last<3600e3)return;if(!(lic&&lic.activated)&&Date.now()-last<300e3&&last)return;licBusy=true;licSet('daftar_lic_at',String(Date.now()));
+ try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);let r;try{r=await(await fetch(LIC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'lic',phone:c.phone,pin:c.pin}),signal:ctl.signal})).json()}finally{clearTimeout(tm)}if(r.ok&&r.lic){licSet('daftar_cloud_lic',JSON.stringify(r.lic));document.getElementById('licLock')?.remove();licCheck();render()}}catch(e){}
  licBusy=false}
 addEventListener('online',licSync);
 function licCopy(){const d=licDev(),t=document.createElement('textarea');t.value=d;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();toast(ok?'تم نسخ '+d:'اضغط مطولاً على الكود للنسخ')}
-function licActivate(b){const box=b.parentNode,v=box.querySelector('.licIn').value.trim().toUpperCase();if(v!==licKey(licDev())){box.querySelector('.licMsg').textContent='مفتاح التفعيل غير صحيح';return}licSet('daftar_license_key',v);licCheck();render();toast('تم التفعيل ✅')}
 function licCheck(){const l=licState(),lock=!l.on&&l.left<=0;let o=document.getElementById('licLock');
  [...document.body.children].forEach(e=>{e.inert=lock&&!['licLock','cloudBox','cloudCard','smartDlg'].includes(e.id)});
  if(!lock){if(o)o.remove();return}if(o)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());
- o=document.createElement('div');o.id='licLock';o.style.cssText='position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--tx);overflow:auto;padding:24px 16px';
- o.innerHTML=`<div class="card" style="max-width:420px;margin:auto;text-align:center"><h2>🔒 البرنامج غير مفعّل</h2><p class="mu">${l.account?'اعمل حساب برقم جوالك أو ادخل بحسابك، التجربة 15 يوم من إنشاء الحساب.':l.back?'تاريخ الجهاز غير صحيح. اضبط التاريخ، أو فعّل البرنامج.':'انتهت الفترة التجريبية على حسابك. تواصل مع المطور لتفعيل رقم جوالك.'}</p><b dir="ltr" style="font-size:22px;user-select:all">${licPhone()}</b>${licForm()}</div>`;
+ o=document.createElement('div');o.id='licLock';o.style.cssText='position:fixed;inset:0;z-index:99999;background:#eef2f5;color:#14202b;overflow:auto;padding:16px;display:flex;align-items:center;justify-content:center;';
+ o.innerHTML=`<div style="background:#fff;border-radius:18px;padding:28px 20px;width:100%;max-width:420px;margin:auto;text-align:center;box-shadow:0 6px 24px rgba(16,42,67,.12)"><h2>${l.account?'<span class="licTitle">حساباتك أولاً</span>':'البرنامج غير مفعّل'}</h2><p style="color:#334155;font-size:16px;line-height:1.9;font-weight:600">${l.account?'جرّب دفتر مجاناً لمدة 15 يوماً كاملة بكل مزاياه — بدون التزام. اكتشف كيف ينظّم شغلك وحساباتك بنفسك، وبعدها قرر إذا يناسبك.':l.back?'تاريخ الجهاز غير صحيح. اضبط التاريخ، أو فعّل البرنامج.':'انتهت الفترة التجريبية على حسابك. تواصل مع المطور لتفعيل رقم جوالك.'}</p><b dir="ltr" style="font-size:22px;user-select:all">${licPhone()}</b>${licForm()}</div>`;
  document.body.appendChild(o)}
 function settings(){const s=db.set;return `${licCard()}<h2>☁️ حفظ البيانات على النت</h2><div class="card">
 <div class="srow"><span class="ic">☁️</span><div class="grow"><b>الحفظ السحابي</b><div class="mu" id="cloudStateTxt">...</div></div></div>
@@ -1167,7 +1149,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
  else if(a==='deltx'){if(!(await smartConfirm('حذف هذه الحركة؟')))return;const gone=db.tx.find(x=>x.id===id);db.tx=db.tx.filter(x=>x.id!==id);$('#dlg').close();save();render();undoBar('تم حذف الحركة',()=>db.tx.push(gone));return}
  else if(a==='delacc'){const x=acc(cur);if(x.type==='supplier'&&bal(cur)>0)return smartAlert('لا يمكن حذف المورد قبل سداد ديونه');
   if(!(await smartConfirm('حذف الحساب وكل حركاته؟')))return;const gone=db.tx.filter(y=>y.acc===x.id),gi=invs().filter(y=>y.acc===x.id);db.inv=invs().filter(y=>y.acc!==x.id);db.tx=db.tx.filter(y=>y.acc!==x.id);db.accounts=db.accounts.filter(y=>y.id!==x.id);cur=null;$('#dlg').close();save();render();undoBar('تم حذف الحساب',()=>{db.accounts.push(x);db.tx.push(...gone);invs().push(...gi)});return}
- else if(a==='export'){db.set.lastBackup=Date.now();save();download('daftar-backup-'+today()+'.json',JSON.stringify(db),'application/json');render();return}
+ else if(a==='export'){db.set.lastBackup=Date.now();save();(()=>{const b=JSON.parse(JSON.stringify(db));if(b.set){delete b.set.pinHash;delete b.set.cred}(b.users||[]).forEach(u=>delete u.pinHash);download('daftar-backup-'+today()+'.json',JSON.stringify(b),'application/json')})();render();return}
  else if(a==='csv'){const c=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   const rows=[['الاسم','النوع','الهاتف','التاريخ','الحركة','المبلغ','العملة','ملاحظة','الاستحقاق','سجّلها']];
   db.tx.forEach(x=>{const y=acc(x.acc);if(y)rows.push([y.name,y.type==='customer'?'زبون':'مورد',y.phone,x.date,x.type==='debt'?'دين':'دفعة',x.amt/100,y.cur,x.note,x.due||'',x.by||''])});
@@ -1179,7 +1161,7 @@ document.addEventListener('change',e=>{const {id,value}=e.target;
  if(id==='sort'){sort=value;render()}else if(id==='from'){from=value;render()}else if(id==='to'){to=value;render()}
  else if(id==='rpfrom'){rpFrom=value;render()}else if(id==='rpto'){rpTo=value;render()}
  else if(id==='imp'&&e.target.files[0])e.target.files[0].text().then(async s=>{let d;try{d=JSON.parse(s)}catch(_){}
-  if(!valid(d))return smartAlert('ملف غير صالح');if(!(await smartConfirm('ستُستبدل البيانات الحالية بالنسخة. متابعة؟')))return;db=d;save();cur=null;render()})});
+  if(!valid(d))return smartAlert('ملف غير صالح');if(!(await smartConfirm('ستُستبدل البيانات الحالية بالنسخة. متابعة؟')))return;d.set=d.set||{};if(!d.set.pinHash&&db.set.pinHash){d.set.pinHash=db.set.pinHash;if(db.set.cred)d.set.cred=db.set.cred}(d.users||[]).forEach(u=>{if(u.pinHash)return;const o=users().find(x=>u.id?x.id===u.id:x.name===u.name);if(o)u.pinHash=o.pinHash});const miss=(d.users||[]).some(u=>!u.pinHash);db=d;save();cur=null;render();if(miss)smartAlert('في موظفين بدون رقم سري بهالنسخة. احذفهم وضيفهم من جديد.')})});
 document.addEventListener('submit',e=>{if(e.target.id!=='setf')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.cc=latin(f.cc).replace(/\D/g,'');Object.assign(db.set,f);save();render();toast('تم حفظ الإعدادات ✓')});
 render();checkLock();setTimeout(lowCheck,800);licCheck();licSync();setInterval(()=>{licCheck();licSync()},15000);function syncDue(){if(!(window.AndroidBio&&AndroidBio.syncDue))return;
  AndroidBio.syncDue(JSON.stringify(db.accounts.filter(a=>a.type==='customer').map(a=>({id:String(a.id),name:a.name,amt:(bal(a.id)/100).toLocaleString('en-US'),cur:a.cur||db.set.cur,from:db.set.nf??10,to:db.set.nt??19,due:unpaid(a.id).map(t=>t.due).filter(Boolean)})).concat(chkDue().map(c=>({id:'chk:'+c.id,name:(c.dir==='in'?'شيك من ':'شيك لـ ')+acc(c.acc).name,amt:(c.amt/100).toLocaleString('en-US'),cur:acc(c.acc).cur,from:db.set.nf??10,to:db.set.nt??19,due:[c.due]}))).concat(lows().map(x=>({id:'stk:'+x.k,name:'⚠️ مخزون قليل: '+x.name,amt:String(x.qty),cur:x.u,from:db.set.nf??10,to:db.set.nt??19,due:[today()]}))).filter(x=>x.due.length)))}
@@ -1199,38 +1181,123 @@ const KEY='daftar_duyun_v1';
 const latin=s=>String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 const creds=()=>{try{return JSON.parse(localStorage.getItem('daftar_cloud')||'null')}catch(e){return null}};
 async function api(body){
- const r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
+ let r;try{r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl.signal})}finally{clearTimeout(tm)}
  const t=await r.text();
  try{return JSON.parse(t)}catch(e){return {ok:false,error:'رد غريب من السيرفر: '+t.slice(0,120)}}
 }
-let timer=null,busy=false,dirty=false;
-async function upload(){
- const c=creds(); if(!c||busy){dirty=true;return}
- busy=true;dirty=false;
- try{
-  const data=localStorage.getItem(KEY)||'{}';
-  const r=await api({action:'save',phone:c.phone,pin:c.pin,data:data});
-  if(r.ok){localStorage.setItem('daftar_cloud_at',String(r.updated||Date.now()));if(r.lic)localStorage.setItem('daftar_cloud_lic',JSON.stringify(r.lic))}
- }catch(e){}
- busy=false; if(dirty)upload();
+let timer=null,dirty=false,job=null,leaving=false;
+const PEND='daftar_cloud_pending', bkKey=phone=>KEY+'_backup_'+phone;
+const CONF='daftar_cloud_conflict', SENT='daftar_cloud_sent';
+let checked=false;
+const hash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};
+const confWarn=()=>warn('⚠️ في نسختين مختلفتين من بياناتك. وقّفنا الحفظ على النت، اضغط هون واختار.');
+function setConflict(server){origSet.call(localStorage,CONF,'1');origSet.call(localStorage,'daftar_server_conflict',server);confWarn()}
+// هل على النت تعديلات من جهاز ثاني؟
+function isNewer(r){
+ const local=localStorage.getItem(KEY)||'{}';
+ return !!r.data&&r.data!=='{}'&&r.data!==local&&hash(r.data)!==localStorage.getItem(SENT)&&(+r.updated||0)>(+localStorage.getItem('daftar_cloud_at')||0);
+}
+function chooseCopy(){
+ const c=creds(); if(!c)return;
+ document.getElementById('cloudCard')?.remove();
+ const d=document.createElement('div');d.id='cloudCard';
+ d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(8,30,24,.62);display:flex;align-items:center;justify-content:center;padding:20px';
+ const btn='width:100%;padding:13px;margin-top:9px;border:1.5px solid #176b4a;border-radius:14px;font-size:15px;font-weight:700;font-family:inherit;';
+ d.innerHTML=`<div style="background:#fff;color:#14201b;border-radius:26px;padding:24px 20px;width:100%;max-width:350px;text-align:center">
+ <b style="font-size:19px">أي نسخة بدك تعتمد؟</b><p style="font-size:14px;line-height:1.8;color:#555">في تعديلات على النت من جهاز ثاني، وفي تعديلات على هالجهاز ما انرفعت. النسخة اللي بتختارها بتلغي الثانية.</p>
+ <button data-k="mine" style="${btn}background:#176b4a;color:#fff">نسخة هالجهاز</button>
+ <button data-k="net" style="${btn}background:#fff;color:#176b4a">النسخة اللي على النت</button>
+ <button data-k="later" style="${btn}background:#fff;color:#777;border:0">لاحقاً</button></div>`;
+ document.body.appendChild(d);
+ d.onclick=async e=>{
+  const k=e.target.dataset.k; if(!k)return;
+  if(k==='later')return d.remove();
+  e.target.textContent='لحظة...';
+  try{
+   const r=await api({action:'load',phone:c.phone,pin:c.pin}); if(!r.ok)throw 0;
+   const local=localStorage.getItem(KEY)||'{}';
+   if(k==='mine'){if(r.data)origSet.call(localStorage,KEY+'_server_backup',r.data)}
+   else{if(!r.data)throw 0;leaving=true;clearTimeout(timer);origSet.call(localStorage,KEY+'_local_backup',local);origSet.call(localStorage,KEY,r.data);localStorage.removeItem(PEND)}
+   origSet.call(localStorage,'daftar_cloud_at',String(r.updated||Date.now()));
+   [CONF,'daftar_server_conflict','daftar_cloud_error'].forEach(x=>localStorage.removeItem(x));
+   d.remove(); if(k==='net')return location.reload();
+   checked=true;warn('');upload();
+  }catch(x){d.remove();cloudCard('ما زبط','تأكد من النت وحاول مرة ثانية.',false)}
+ };
+}
+function warn(text){
+ let w=document.getElementById('cloudWarn');
+ if(!text){if(w)w.remove();return}
+ if(!w){w=document.createElement('button');w.id='cloudWarn';w.type='button';
+  w.style.cssText='position:fixed;bottom:96px;left:12px;right:12px;z-index:98000;padding:12px;border:0;border-radius:14px;background:#b3261e;color:#fff;font:700 14px/1.6 inherit;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.3)';
+  w.onclick=()=>{if(localStorage.getItem(CONF))return chooseCopy();w.textContent='جاري الحفظ...';upload()};document.body.appendChild(w)}
+ w.textContent=text;
+}
+// ترجع true فقط إذا وصلت آخر نسخة للسيرفر
+function upload(){
+ if(job){dirty=true;return job}
+ job=(async()=>{
+  let ok=false;
+  do{
+   const c=creds(); if(!c||leaving)return false;
+   dirty=false;ok=false;
+   if(localStorage.getItem(CONF)){confWarn();return false}
+   try{
+    if(!checked||localStorage.getItem('daftar_cloud_error')){
+     const now=await api({action:'load',phone:c.phone,pin:c.pin});
+     if(now.ok){if(isNewer(now)){setConflict(now.data);return false}checked=true}else if(now.error==='badpin'||now.error==='notfound'){warn('⚠️ ما انحفظت بياناتك على النت. '+errTxt(now.error));return false}
+    }
+    const data=localStorage.getItem(KEY)||'{}';origSet.call(localStorage,SENT,hash(data));
+    const r=await api({action:'save',phone:c.phone,pin:c.pin,data});
+    if(r.ok){ok=true;localStorage.setItem('daftar_cloud_at',String(r.updated||Date.now()));if(r.lic)localStorage.setItem('daftar_cloud_lic',JSON.stringify(r.lic))}
+    else localStorage.setItem('daftar_cloud_error','1'),warn('⚠️ ما انحفظت بياناتك على النت. '+errTxt(r.error)+' (اضغط للمحاولة)');
+   }catch(e){localStorage.setItem('daftar_cloud_error','1');warn('⚠️ ما انحفظت بياناتك على النت، تأكد من الاتصال. اضغط للمحاولة.')}
+  }while(ok&&dirty);
+  if(ok){localStorage.removeItem(PEND);localStorage.removeItem('daftar_cloud_error');warn('')}
+  return ok;
+ })().finally(()=>{job=null});
+ return job;
+}
+setInterval(()=>{if(creds()&&localStorage.getItem(PEND))upload()},20000);
+// بعد الدخول: إذا في نسخة ما انرفعت لنفس الرقم، رجّعها
+function restoreBackup(phone,serverAt){
+ try{const q=JSON.parse(localStorage.getItem('daftar_quarantine_backup')||'null');
+  if(q&&q.phone===phone){if(!localStorage.getItem(bkKey(phone)))origSet.call(localStorage,bkKey(phone),q.data);localStorage.removeItem('daftar_quarantine_backup')}}catch(e){}
+ const b=localStorage.getItem(bkKey(phone)); if(!b)return false;
+ const cur=localStorage.getItem(KEY); if(cur)origSet.call(localStorage,KEY+'_server_backup',cur);
+ const at=+localStorage.getItem(bkKey(phone)+'_at')||0;localStorage.removeItem(bkKey(phone)+'_at');
+ if(cur&&cur!=='{}'&&cur!==b&&(+serverAt||0)>at){origSet.call(localStorage,CONF,'1');origSet.call(localStorage,'daftar_server_conflict',cur)}
+ origSet.call(localStorage,KEY,b);origSet.call(localStorage,PEND,'1');localStorage.removeItem(bkKey(phone));
+ return true;
+}
+function wipe(){
+ leaving=true;clearTimeout(timer);
+ ['daftar_cloud','daftar_cloud_at','daftar_cloud_lic','daftar_lic_at','daftar_low','daftar_last_seen','daftar_cloud_error',PEND,KEY,KEY+'_corrupt',KEY+'_server_backup',KEY+'_local_backup',CONF,SENT,'daftar_server_conflict'].forEach(k=>localStorage.removeItem(k));
+ sessionStorage.clear();location.reload();
 }
 const origSet=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){
  origSet.call(this,k,v);
- if(k===KEY&&creds()){clearTimeout(timer);timer=setTimeout(upload,2000)}
+ if(k===KEY&&creds()&&!leaving){origSet.call(this,PEND,'1');clearTimeout(timer);timer=setTimeout(upload,2000)}
 };
 async function pull(c,force){
  const r=await api({action:'load',phone:c.phone,pin:c.pin});
  if(!r.ok){
    if(r.error==='notfound'){ // الحساب انحذف من المسؤول: امسح كل شي محلي
-     ['daftar_cloud','daftar_cloud_at','daftar_cloud_lic',KEY].forEach(k=>localStorage.removeItem(k));
-     sessionStorage.clear(); location.reload();
+     const d=localStorage.getItem(KEY); if(d){origSet.call(localStorage,bkKey(c.phone),d);origSet.call(localStorage,bkKey(c.phone)+'_at',localStorage.getItem('daftar_cloud_at')||'0')}
+      wipe();
    }
    return r;
  }
  if(r.lic)origSet.call(localStorage,'daftar_cloud_lic',JSON.stringify(r.lic));
- if(r.data&&(force||(+r.updated||0)>(+localStorage.getItem('daftar_cloud_at')||0))){
-   origSet.call(localStorage,KEY,r.data);
+ if(r.data&&!force&&localStorage.getItem(PEND)&&(+r.updated||0)>(+localStorage.getItem('daftar_cloud_at')||0)){
+   setConflict(r.data);
+   return r;
+ }
+ if(r.data&&(force||(+r.updated||0)>(+localStorage.getItem('daftar_cloud_at')||0))){    const cur=localStorage.getItem(KEY); if(cur)origSet.call(localStorage,KEY+'_server_backup',cur);
+    localStorage.removeItem(PEND);localStorage.removeItem(CONF);warn('');
+    origSet.call(localStorage,KEY,r.data);
    origSet.call(localStorage,'daftar_cloud_at',String(r.updated||Date.now()));
    location.reload();
  }
@@ -1259,36 +1326,58 @@ function cloudCard(title,text,ok=true){
 
 function showLogin(){
  if(document.getElementById('cloudBox'))return;
+ document.documentElement.classList.add('need-login');
  const d=document.createElement('div');d.id='cloudBox';
- d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(8,30,24,.62);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit';
- d.innerHTML=`<div style="background:#fff;color:#14201b;border-radius:26px;padding:26px 22px 18px;width:100%;max-width:360px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)">
+ d.style.cssText='position:fixed;inset:0;z-index:99999;background:var(--bg,#eef4f1);overflow:auto;display:flex;padding:18px;font-family:inherit';
+ d.innerHTML=`<div style="margin:auto;background:#fff;color:#14201b;border-radius:26px;padding:26px 22px 18px;width:100%;max-width:360px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.18)">
  <div style="width:68px;height:68px;margin:0 auto 12px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:34px;background:linear-gradient(145deg,#e7f4ee,#cfe9dc)">☁️</div><h2 style="margin:0 0 6px;font-size:21px">حفظ البيانات على النت</h2>
  <p style="color:#666;font-size:14px;line-height:1.7">سجّل برقم جوالك ورقم سري، عشان بياناتك ترجع حتى لو حذفت التطبيق</p>
  <input id="cloudPhone" type="tel" inputmode="numeric" maxlength="10" dir="ltr" autocomplete="tel" placeholder="05xxxxxxxx" oninput="this.value=latin(this.value).replace(/\D/g,'').slice(0,10)" style="width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border:1.5px solid #ccc;border-radius:12px;font-size:16px;text-align:center">
  <input id="cloudPin" type="password" inputmode="numeric" dir="ltr" autocomplete="current-password" placeholder="الرقم السري (6 أرقام على الأقل)" oninput="this.value=latin(this.value).replace(/\D/g,'')" style="width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border:1.5px solid #ccc;border-radius:12px;font-size:16px;text-align:center">
- <div id="cloudMsg" style="color:#b3261e;min-height:22px;font-size:14px"></div>
+ <input id="cloudEmail" type="email" dir="ltr" placeholder="البريد الإلكتروني" style="display:none;width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border:1.5px solid #ccc;border-radius:12px;font-size:16px;text-align:center"><input id="cloudCode" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="رمز التحقق من الإيميل" style="display:none;width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border:1.5px solid #ccc;border-radius:12px;font-size:18px;text-align:center;letter-spacing:4px"><div id="cloudMsg" style="color:#b3261e;min-height:22px;font-size:14px"></div>
  <button id="cloudLogin" style="width:100%;padding:13px;border:0;border-radius:12px;background:#176b4a;color:#fff;font-size:16px;font-weight:700">دخول واسترجاع بياناتي</button>
  <button id="cloudReg" style="width:100%;padding:13px;margin-top:9px;border:1.5px solid #176b4a;border-radius:12px;background:#fff;color:#176b4a;font-size:16px;font-weight:700">إنشاء حساب جديد</button></div>`;
  document.body.appendChild(d);
- const msg=t=>document.getElementById('cloudMsg').textContent=t;
+ const msg=t=>{const e=document.getElementById('cloudMsg');e.textContent=t;if(t){e.style.cssText='background:#e7f4ee;color:#0b6b4f;border:1px solid #bfe3d2;border-radius:14px;padding:11px 12px;margin:8px 0;font-size:14px;font-weight:700;line-height:1.8'}else e.style.cssText='min-height:22px'};
  let cloudBusy=false;const bad=(t,title='الرجاء التأكد من الرقم ⚠️')=>{cloudBusy=false;msg('');cloudCard(title,t,false)};const validCloud=c=>{if(!/^05\d{8}$/.test(c.phone)){bad('اكتب رقم جوال صحيح كامل من 10 أرقام، يبدأ بـ 05، مثل: 0591234567');return false}if(c.pin.length<6){bad('الرقم السري لازم يكون 6 أرقام على الأقل.','الرجاء التأكد من الرقم السري ⚠️');return false}return true};
  const get=()=>({phone:latin(document.getElementById('cloudPhone').value).replace(/\D/g,''),pin:latin(document.getElementById('cloudPin').value).trim()});
- document.getElementById('cloudReg').onclick=async()=>{
-   if(cloudBusy)return;const c=get();if(!validCloud(c))return;cloudBusy=true;msg('جاري الإنشاء...');
-   try{const r=await api({action:'register',phone:c.phone,pin:c.pin,data:localStorage.getItem(KEY)||'{}'});
-     if(!r.ok)return bad(errTxt(r.error));
-     origSet.call(localStorage,'daftar_cloud',JSON.stringify(c));
-     origSet.call(localStorage,'daftar_cloud_at',String(r.updated||Date.now()));if(r.lic)origSet.call(localStorage,'daftar_cloud_lic',JSON.stringify(r.lic));
-     d.remove(); cloudCard('تم إنشاء الحساب ✓','بدأت تجربتك 15 يوم على رقم جوالك، وبياناتك انحفظت على النت.');setTimeout(()=>location.reload(),1200);
-   }catch(e){bad('ما في نت أو السيرفر ما رد، تأكد من النت وحاول مرة ثانية.')}
- };
- document.getElementById('cloudLogin').onclick=async()=>{
+ let regStep=0;
+const regErr={exists:'هاد الرقم مسجل من قبل، ادخل دخول بدل إنشاء حساب.',bademail:'اكتب بريد إلكتروني صحيح.',emailused:'هاد الإيميل مستعمل بحساب ثاني.',wait:'استنى دقيقة قبل ما تطلب رمز جديد.',nocode:'اطلب رمز التحقق أولاً.',expired:'انتهت صلاحية الرمز، اطلب رمز جديد.',badcode:'رمز التحقق غلط، تأكد منه من إيميلك.'};
+document.getElementById('cloudReg').onclick=async()=>{
+ if(cloudBusy)return;const c=get();if(!validCloud(c))return;
+ const em=document.getElementById('cloudEmail'),cd=document.getElementById('cloudCode'),btn=document.getElementById('cloudReg');
+ if(regStep===0){regStep=1;em.style.display='block';document.getElementById('cloudLogin').style.display='none';btn.textContent='إرسال رمز التحقق إلى الإيميل';msg('اكتب إيميلك عشان نبعثلك رمز تحقق');em.focus();return}
+ const email=em.value.trim().toLowerCase();
+ if(email.indexOf('@')<1||email.indexOf('.')<0)return bad(regErr.bademail,'الرجاء التأكد من الإيميل');
+ cloudBusy=true;
+ try{
+  if(regStep===1){
+   msg('جاري إرسال الرمز...');
+   const r=await api({action:'sendCode',phone:c.phone,pin:c.pin,email:email});
+   cloudBusy=false;
+   if(!r.ok)return bad(regErr[r.error]||errTxt(r.error));
+   regStep=2;cd.style.display='block';btn.textContent='تأكيد الرمز وإنشاء الحساب';msg('وصل رمز على إيميلك، دخله هون. شوف البريد غير المرغوب إذا ما لقيته');cd.focus();return;
+  }
+  const code=latin(cd.value).replace(/\D/g,'');
+  if(code.length!==6){cloudBusy=false;return bad('رمز التحقق 6 أرقام.','الرجاء التأكد من الرمز')}
+  msg('جاري الإنشاء...');
+  const r=await api({action:'register',phone:c.phone,pin:c.pin,email:email,code:code,data:localStorage.getItem(KEY)||'{}'});
+  if(!r.ok){cloudBusy=false;if(r.error==='expired'||r.error==='nocode'){regStep=1;cd.style.display='none';btn.textContent='إرسال رمز التحقق إلى الإيميل'}return bad(regErr[r.error]||errTxt(r.error))}
+  origSet.call(localStorage,'daftar_cloud',JSON.stringify(c));
+  origSet.call(localStorage,'daftar_cloud_at',String(r.updated||Date.now()));
+  if(r.lic)origSet.call(localStorage,'daftar_cloud_lic',JSON.stringify(r.lic));
+  d.remove();cloudCard('تم إنشاء الحساب','بدأت تجربتك 15 يوم على رقم جوالك، وبياناتك انحفظت على النت.');
+  setTimeout(()=>location.reload(),1200);
+ }catch(e){cloudBusy=false;bad('ما في نت أو السيرفر ما رد، تأكد من النت وحاول مرة ثانية.')}
+};
+document.getElementById('cloudLogin').onclick=async()=>{
    if(cloudBusy)return;const c=get();if(!validCloud(c))return;cloudBusy=true;msg('جاري الاسترجاع...');
    try{const r=await api({action:'load',phone:c.phone,pin:c.pin});
      if(!r.ok)return bad(errTxt(r.error));
      origSet.call(localStorage,'daftar_cloud',JSON.stringify(c));if(r.lic)origSet.call(localStorage,'daftar_cloud_lic',JSON.stringify(r.lic));
-     if(r.data){origSet.call(localStorage,KEY,r.data);origSet.call(localStorage,'daftar_cloud_at',String(r.updated||Date.now()));location.reload()}
-     else{d.remove();upload()}
+     if(r.data){origSet.call(localStorage,KEY,r.data);restoreBackup(c.phone,r.updated);origSet.call(localStorage,'daftar_cloud_at',String(r.updated||Date.now()));location.reload()}
+     else if(restoreBackup(c.phone))location.reload();
+      else{d.remove();document.documentElement.classList.remove('need-login');upload()}
    }catch(e){bad('ما في نت أو السيرفر ما رد، تأكد من النت وحاول مرة ثانية.')}
  };
 }
@@ -1309,7 +1398,19 @@ function cloudStatus(){
  document.body.appendChild(d);
  d.querySelector('#cloudClose').onclick=()=>d.remove();
  d.onclick=e=>{if(e.target===d)d.remove()};
- d.querySelector('#cloudOut').onclick=()=>{localStorage.removeItem('daftar_cloud');localStorage.removeItem('daftar_cloud_at');localStorage.removeItem('daftar_cloud_lic');d.remove();showLogin()};
+ let force=false;
+ d.querySelector('#cloudOut').onclick=async e=>{
+   const btn=e.target; btn.disabled=true;
+   if(!force&&!await smartConfirm('بياناتك رح تنرفع على النت وبعدين تنمسح من هاد الجهاز.','تسجيل الخروج؟')){btn.disabled=false;return}
+   if(!force){
+     btn.textContent='جاري حفظ بياناتك...';clearTimeout(timer);
+     if(job)await job;
+     if(await upload())return wipe();
+     force=true;btn.disabled=false;btn.textContent='ما انحفظت! اضغط مرة ثانية للخروج';return;
+   }
+   const data=localStorage.getItem(KEY); if(data){origSet.call(localStorage,bkKey(c.phone),data);origSet.call(localStorage,bkKey(c.phone)+'_at',localStorage.getItem('daftar_cloud_at')||'0')}
+   wipe();
+ };
  d.querySelector('#cloudPull').onclick=async e=>{
    e.target.textContent='جاري الاسترجاع...';
    try{const r=await pull(c,true); if(r&&!r.ok)cloudCard('ما زبط الاسترجاع',errTxt(r.error),false); else if(r)cloudCard('بياناتك محدثة ✓','النسخة اللي عندك هي نفسها اللي على النت.')}
@@ -1346,29 +1447,10 @@ function adminDeleteBox(){
    try{
      const r=await api({action:'adminGetUser',secret:a.secret,phone:a.phone});
      if(!r.ok)return msg(r.error==='unauthorized'?'كلمة سر المسؤول غير صحيحة':errTxt(r.error));
-     const okDel=await new Promise(res=>{
-       const o=document.createElement('div');
-       o.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(20,10,10,.62);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit';
-       o.innerHTML='<div style="background:#fff;color:#1c1c1c;border-radius:28px;padding:26px 22px 20px;width:100%;max-width:370px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4)">'
-       +'<div style="width:72px;height:72px;margin:0 auto 14px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:36px;background:linear-gradient(145deg,#fdecec,#f8d7d4)">🗑️</div>'
-       +'<h2 style="margin:0 0 8px;font-size:22px;color:#b3261e">حذف الحساب نهائياً</h2>'
-       +'<p style="color:#555;font-size:14px;line-height:1.8;margin:0 0 14px">سيتم حذف الحساب والبيانات والخزنة من السحابة، ولا يمكن التراجع عن هذا الإجراء.</p>'
-       +'<div style="background:#faf3f3;border:1.5px solid #f0d5d5;border-radius:16px;padding:13px;margin-bottom:14px;line-height:1.9;font-size:15px">'
-       +(r.name?'<div>الاسم: <b>'+String(r.name).replace(/[<>&"]/g,'')+'</b></div>':'')
-       +'<div>رقم الجوال: <b dir="ltr">'+a.phone+'</b></div></div>'
-       +'<input id="adminAgain" inputmode="tel" placeholder="اكتب رقم الجوال مرة أخرى للتأكيد" style="width:100%;box-sizing:border-box;padding:13px;border:1.5px solid #ccc;border-radius:13px;font-size:16px;text-align:center;outline:none">'
-       +'<div id="adminAgainMsg" style="color:#b3261e;min-height:24px;font-size:13px;padding-top:6px"></div>'
-       +'<div style="display:flex;gap:10px"><button id="adminCancelDel" style="flex:1;padding:13px;border:0;border-radius:13px;background:#eee;color:#444;font-size:16px;font-weight:700">إلغاء</button>'
-       +'<button id="adminDoDel" style="flex:1.4;padding:13px;border:0;border-radius:13px;background:#c9c9c9;color:#fff;font-size:16px;font-weight:800">حذف نهائي</button></div></div>';
-       document.body.appendChild(o);
-       const inp=o.querySelector('#adminAgain'),btn=o.querySelector('#adminDoDel'),em=o.querySelector('#adminAgainMsg');
-       inp.focus();
-       inp.oninput=()=>{const v=latin(inp.value).replace(/\D/g,'');const good=v===a.phone;btn.style.background=good?'linear-gradient(145deg,#d32f2f,#b3261e)':'#c9c9c9';em.textContent=v&&!good?'الرقم غير مطابق':''};
-       o.querySelector('#adminCancelDel').onclick=()=>{o.remove();res(false)};
-       o.onclick=e=>{if(e.target===o){o.remove();res(false)}};
-       btn.onclick=()=>{if(latin(inp.value).replace(/\D/g,'')!==a.phone){em.textContent='اكتب رقم الجوال كاملاً وصحيحاً للتأكيد';inp.focus();return}o.remove();res(true)};
-     });
-     if(!okDel)return msg('تم الإلغاء','#666');
+     const name=r.name?('الاسم: '+r.name+'\n'):'';
+     if(!confirm('حذف نهائي؟\n'+name+'الرقم: '+a.phone+'\nسيتم حذف الحساب والبيانات والخزنة ولا يمكن التراجع'))return msg('تم الإلغاء','#666');
+     const again=prompt('اكتب رقم الزبون مرة أخرى للتأكيد');
+     if(!again||latin(again).replace(/\D/g,'')!==a.phone)return msg('تم الإلغاء، الرقم غير مطابق');
      msg('جاري الحذف...','#666');
      const r2=await api({action:'adminDeleteAccount',secret:a.secret,phone:a.phone});
      if(!r2.ok)return msg(r2.error==='unauthorized'?'كلمة سر المسؤول غير صحيحة':errTxt(r2.error));
@@ -1382,15 +1464,47 @@ function adminDeleteBox(){
 document.addEventListener('click',e=>{if(e.target.closest('#cloudSettingsBtn'))cloudStatus()});
 document.addEventListener('click',e=>{if(e.target.closest('#adminDeleteBtn'))adminDeleteBox()});
 setInterval(()=>{const el=document.getElementById('cloudStateTxt');if(!el)return;const c=creds();const at=+localStorage.getItem('daftar_cloud_at')||0;
- el.innerHTML=c?('مسجل برقم <b dir="ltr">'+c.phone+'</b>'+(at?' • آخر حفظ: '+new Date(at).toLocaleString('ar'):' • لسا ما صار حفظ')):'غير مسجل بعد، اضغط الزر وسجل برقم جوالك';},700);
+ const er=localStorage.getItem('daftar_cloud_error');el.innerHTML=c?('مسجل برقم <b dir="ltr">'+c.phone+'</b>'+(er?'<br><b style="color:#b3261e">⚠️ آخر تعديلات ما انحفظت على النت بعد، بنعيد المحاولة لحالنا</b>':at?' • آخر حفظ: '+new Date(at).toLocaleString('ar'):' • لسا ما صار حفظ')):'غير مسجل بعد، اضغط الزر وسجل برقم جوالك';},700);
 
 window.daftarCloudLogin=showLogin;
+if(!creds()&&!document.getElementById('licLock'))showLogin();
 addEventListener('load',()=>{
  const c=creds();
- if(c){pull(c,false).catch(()=>{})}
- else setTimeout(showLogin,800);
+ if(c){
+    if(localStorage.getItem(PEND))upload();else pull(c,false).catch(()=>{});
+  }
 });
-addEventListener('online',()=>{if(creds())upload()});
+addEventListener('online',()=>{checked=false;if(creds()&&localStorage.getItem(PEND))upload()});
+})();
+</script>
+<script id="daftarTour">
+(function(){
+var info={
+ customer:['الزبائن','من هون بتضيف زبونك، وبتسجل عليه الدين والدفعات، وبيبين رصيده وتاريخ الاستحقاق.'],
+ supplier:['الموردين','هون ديونك للموردين: شو أخذت منهم وشو دفعت لهم، ورصيد كل مورد لحاله.'],
+ stock:['المخزون','بضاعتك وكمياتها هون، وبتعرف شو قرب يخلص قبل ما يخلص.'],
+ checks:['الشيكات','سجل الشيك برقمه وبنكه وتاريخ استحقاقه، وبيوصلك تنبيه قبل موعده.'],
+ invoices:['الفواتير','فواتير البيع هون: بتعمل فاتورة بأصنافها ومبلغها، وبتقدر تطبعها أو تبعثها للزبون.'],
+ reports:['التقارير','ملخص شغلك بالأرقام: شو إلك عند الزبائن، وشو عليك للموردين، وأعلى المديونين وأعمار الديون.'],
+ cash:['بيع نقدي','بيع سريع بدون دين: دخّل المبلغ وسجّل، وبيتجمع بمبيعات اليوم.']
+};
+function explain(k){
+ if(!info[k]||localStorage.getItem('daftar_seen_'+k))return;
+ if(document.getElementById('cloudBox')||document.getElementById('secCard'))return;
+ setTimeout(function(){
+  if(document.getElementById('cloudBox'))return;
+  var d=document.createElement('div');d.id='secCard';
+  d.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(8,30,24,.62);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
+  d.innerHTML='<div style="background:#fff;color:#14201b;border-radius:24px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25)"><b style="font-size:22px;color:#0b6b4f">'+info[k][0]+'</b><p style="font-size:16px;line-height:1.9;margin:14px 0 20px">'+info[k][1]+'</p><button id="secOk" style="width:100%;padding:13px;border:0;border-radius:14px;border:0;background:#0b7a6e;color:#fff;font-size:16px;font-weight:800">تمام، فهمت</button></div>';
+  document.body.appendChild(d);
+  d.querySelector('#secOk').onclick=function(){localStorage.setItem('daftar_seen_'+k,'1');d.remove()};
+ },450);
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-a="tab"]');
+ if(b)explain(b.getAttribute('data-k'));
+},true);
+setTimeout(function(){explain('customer')},1500);
 })();
 </script>
 </body>
