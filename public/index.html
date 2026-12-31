@@ -1478,8 +1478,8 @@ function draw(){const el=document.getElementById('autoBk');const a=getA();
  if(el){const sig='s'+a.length+'_'+(a[0]?a[0].at:0);if(el.dataset.sig!==sig){el.dataset.sig=sig;el.innerHTML=a.length?'<div class="mu" style="margin-top:8px">✅ النسخ التلقائي يعمل — آخر نسخة: '+new Date(a[0].at).toLocaleString('en-GB')+'</div>':''}}
  const m=document.getElementById('abkModal');if(m&&m.style.display!=='none'){const sig=a.length+'_'+(a[0]?a[0].at:0)+'_'+a.map(x=>x.restored||0).join(',');if(m.dataset.sig!==sig){m.dataset.sig=sig;m.firstElementChild.innerHTML=listHTML()}}}
 function openModal(){let m=document.getElementById('abkModal');
- if(!m){m=document.createElement('div');m.id='abkModal';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center';
-  m.innerHTML='<div style="background:#fff;color:#111;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px 26px;direction:rtl"></div>';
+ if(!m){m=document.createElement('div');m.id='abkModal';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+  m.innerHTML='<div style="background:#fff;color:#111;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:26px;padding:20px 18px 26px;direction:rtl"></div>';
   m.addEventListener('click',e=>{if(e.target===m)m.style.display='none'});document.body.appendChild(m)}
  m.dataset.sig='';m.style.display='flex';draw()}
 new MutationObserver(draw).observe(document.body,{childList:true,subtree:true});
