@@ -1540,15 +1540,22 @@ setTimeout(draw,600);
 </script><script>/* بريد النسخ الاحتياطي + ترحيل للإيميل */
 (function(){
 function draw(){
- const drive=document.querySelector('[data-a="drivebk"]');
- if(!drive||document.getElementById('emailBkBox'))return;
+ if(document.getElementById('emailBkBox'))return;
+ const heads=[...document.querySelectorAll('h1,h2,h3,b,div')].filter(e=>e.children.length===0&&e.textContent.trim()==='البيانات');
+ if(!heads.length)return;
  const box=document.createElement('div');box.id='emailBkBox';
- box.innerHTML='<label style="display:block;margin:12px 0 6px"><b>📧 بريد النسخ الاحتياطي</b></label>'
- +'<input id="backupEmail" type="email" dir="ltr" placeholder="example@gmail.com" value="'+((db.set&&db.set.backupEmail)||'')+'" style="width:100%;box-sizing:border-box;padding:14px;border:1.5px solid var(--line,#cbd5e1);border-radius:14px;text-align:center;margin-bottom:8px">'
+ box.style.cssText='background:#fff;border:1px solid var(--line,#e5e7eb);border-radius:18px;padding:16px;margin:12px 0';
+ box.innerHTML='<b>📧 بريد النسخ الاحتياطي</b>'
+ +'<input id="backupEmail" type="email" dir="ltr" autocomplete="off" name="backup-email-x" placeholder="example@gmail.com" value="'+((db.set&&db.set.backupEmail)||'')+'" style="width:100%;box-sizing:border-box;padding:14px;border:1.5px solid var(--line,#cbd5e1);border-radius:14px;text-align:center;margin:12px 0 8px">'
  +'<div class="mu" style="margin-bottom:10px">يُستخدم عند ترحيل النسخة عبر الإيميل.</div>'
- +'<button data-emailbk="1" style="width:100%;background:#f59e0b;color:#fff;border:0;border-radius:14px;padding:16px;font-weight:800;cursor:pointer;margin-bottom:8px">📧 ترحيل النسخة إلى الإيميل</button>';
- drive.parentNode.insertBefore(box,drive)}
+ +'<button data-saveemail="1" style="width:100%;background:#0a7a68;color:#fff;border:0;border-radius:14px;padding:14px;font-weight:800;cursor:pointer;margin-bottom:8px">حفظ البريد</button>'
+ +'<button data-emailbk="1" style="width:100%;background:#f59e0b;color:#fff;border:0;border-radius:14px;padding:16px;font-weight:800;cursor:pointer">📧 ترحيل النسخة إلى الإيميل</button>';
+ heads[0].parentNode.insertBefore(box,heads[0])}
 new MutationObserver(()=>setTimeout(draw,50)).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-saveemail]');if(!b)return;
+ const inp=document.getElementById('backupEmail');const v=(inp.value||'').trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('الرجاء إدخال بريد صحيح ❌');inp.focus();return}
+ db.set.backupEmail=v;save();toast('تم حفظ البريد ✅')});
 document.addEventListener('change',e=>{if(e.target.id==='backupEmail'){db.set.backupEmail=e.target.value.trim();save();toast('تم حفظ البريد ✅')}});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-emailbk]');if(!b)return;
