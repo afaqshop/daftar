@@ -1537,5 +1537,35 @@ function draw(){const c=counts();
 new MutationObserver(()=>setTimeout(draw,50)).observe(document.body,{childList:true,subtree:true});
 setTimeout(draw,600);
 })();
+</script><script>/* بريد النسخ الاحتياطي + ترحيل للإيميل */
+(function(){
+function draw(){
+ const drive=document.querySelector('[data-a="drivebk"]');
+ if(!drive||document.getElementById('emailBkBox'))return;
+ const box=document.createElement('div');box.id='emailBkBox';
+ box.innerHTML='<label style="display:block;margin:12px 0 6px"><b>📧 بريد النسخ الاحتياطي</b></label>'
+ +'<input id="backupEmail" type="email" dir="ltr" placeholder="example@gmail.com" value="'+((db.set&&db.set.backupEmail)||'')+'" style="width:100%;box-sizing:border-box;padding:14px;border:1.5px solid var(--line,#cbd5e1);border-radius:14px;text-align:center;margin-bottom:8px">'
+ +'<div class="mu" style="margin-bottom:10px">يُستخدم عند ترحيل النسخة عبر الإيميل.</div>'
+ +'<button data-emailbk="1" style="width:100%;background:#f59e0b;color:#fff;border:0;border-radius:14px;padding:16px;font-weight:800;cursor:pointer;margin-bottom:8px">📧 ترحيل النسخة إلى الإيميل</button>';
+ drive.parentNode.insertBefore(box,drive)}
+new MutationObserver(()=>setTimeout(draw,50)).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('change',e=>{if(e.target.id==='backupEmail'){db.set.backupEmail=e.target.value.trim();save();toast('تم حفظ البريد ✅')}});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-emailbk]');if(!b)return;
+ const inp=document.getElementById('backupEmail');
+ const email=((inp&&inp.value)||db.set.backupEmail||'').trim();
+ if(!email){toast('لم تعيّن بريد ❌');if(inp)inp.focus();return}
+ db.set.backupEmail=email;db.set.lastBackup=Date.now();save();
+ const x=JSON.parse(JSON.stringify(db));
+ if(x.set){delete x.set.pinHash;delete x.set.cred}
+ (x.users||[]).forEach(u=>delete u.pinHash);
+ const f=new File([JSON.stringify(x)],'daftar-backup-'+today()+'.json',{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){
+  try{await navigator.share({files:[f],title:'نسخة دفتر الديون الاحتياطية',text:'إلى: '+email});return}
+  catch(err){if(err&&err.name==='AbortError')return}}
+ location.href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('نسخة دفتر الديون الاحتياطية')+'&body='+encodeURIComponent('أرفق ملف النسخة الاحتياطية بعد تحميله من التطبيق.');
+});
+setTimeout(draw,600);
+})();
 </script></body>
 </html>
