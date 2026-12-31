@@ -336,7 +336,10 @@ html{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
 </style>
 <style>html.need-login,html.need-login body{overflow:hidden}html.need-login body>:not(#cloudBox):not(#cloudCard){visibility:hidden!important}</style>
 <script>try{if(!JSON.parse(localStorage.getItem('daftar_cloud')||'null'))document.documentElement.classList.add('need-login')}catch(e){document.documentElement.classList.add('need-login')}</script>
-<style id="no-zoom">html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}body{touch-action:pan-x pan-y}input,select,textarea{font-size:calc(16px*var(--tf,1))!important}</style><style id="tf-body">body{font-size:calc(16px*var(--tf,1))}button,input,select,textarea{font-family:inherit}</style><style id="tf-gap">.srow{gap:10px}.srow .ic{flex:none}body{line-height:1.6}</style></head>
+<style id="no-zoom">html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}body{touch-action:pan-x pan-y}input,select,textarea{font-size:calc(16px*var(--tf,1))!important}</style><style id="tf-body">body{font-size:calc(16px*var(--tf,1))}button,input,select,textarea{font-family:inherit}</style><style id="tf-gap">.srow{gap:10px}.srow .ic{flex:none}body{line-height:1.6}</style><style id="menu-counts">
+.mi{display:flex!important;align-items:center;gap:12px;width:100%;border-bottom:1px solid var(--line,#e5e7eb);border-radius:0!important;padding:16px 14px!important;text-align:right}
+.mi .mcnt{margin-right:auto;background:#e7f6ee;color:#0a7a68;border-radius:99px;padding:2px 14px;font-weight:800;flex:none}
+</style></head>
 <body>
 <header><div class="brand"><div class="logo">📒</div><div><h1 id="title"></h1><div class="sub" id="sub">إدارة الديون والدفعات</div></div></div><button class="iconbtn" data-a="menu" aria-label="القائمة" aria-expanded="false">☰</button></header>
 <main id="view"></main>
@@ -1514,5 +1517,25 @@ function applyTextFont(){try{document.documentElement.style.setProperty('--tf',(
 document.addEventListener('input',e=>{if(e.target.id==='textsz'){db.set.textFont=+e.target.value;applyTextFont();const pc=document.getElementById('textpct');if(pc)pc.textContent=db.set.textFont+'%';save()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a="textdef"]');if(!b)return;db.set.textFont=100;applyTextFont();save();render()});
 setTimeout(applyTextFont,300);
+</script><script>/* عدد جنب كل بند بالقائمة */
+(function(){
+const counts=()=>{try{return{
+ 'الزبائن':(db.accounts||[]).filter(x=>x.type==='customer').length,
+ 'الموردين':(db.accounts||[]).filter(x=>x.type==='supplier').length,
+ 'الفواتير':(db.inv||[]).length,
+ 'المخزون':(db.items||db.stock||db.products||[]).length,
+ 'الشيكات':(db.checks||db.cheques||[]).length,
+ 'التذكيرات':(db.reminders||[]).length}}catch(e){return{}}};
+function draw(){const c=counts();
+ document.querySelectorAll('.mi').forEach(b=>{
+  const t=b.textContent.trim();
+  const k=Object.keys(c).find(k=>t.includes(k));
+  let badge=b.querySelector('.mcnt');
+  if(!k){if(badge)badge.remove();return}
+  if(!badge){badge=document.createElement('span');badge.className='mcnt';b.appendChild(badge)}
+  if(badge.textContent!=String(c[k]))badge.textContent=c[k]})}
+new MutationObserver(()=>setTimeout(draw,50)).observe(document.body,{childList:true,subtree:true});
+setTimeout(draw,600);
+})();
 </script></body>
 </html>
